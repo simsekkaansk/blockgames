@@ -1,1 +1,62 @@
 index.html
+import random
+
+class OkeyOyunu:
+    def __init__(self):
+        self.renkler = ['Kirmizi', 'Mavi', 'Siyah', 'Sari']
+        self.deste = []
+        self.oyuncu_elleri = [[], [], [], []]
+        self.yerdeki_taslar = []
+        self.gosterge = None
+        self.okey_tas = None
+        self.sira = 0 # 0: Oyuncu, 1-3: Botlar (opsiyonel)
+
+    def hazirla(self):
+        # 106 taş oluştur (2 set + 2 Sahte Okey)
+        self.deste = [{'renk': r, 'sayi': s} for r in self.renkler for s in range(1, 14)] * 2
+        self.deste.append({'renk': 'Sahte', 'sayi': 0})
+        self.deste.append({'renk': 'Sahte', 'sayi': 0})
+        random.shuffle(self.deste)
+
+        # Gösterge ve Okey belirle
+        self.gosterge = self.deste.pop()
+        okey_sayi = (self.gosterge['sayi'] % 13) + 1
+        self.okey_tas = {'renk': self.gosterge['renk'], 'sayi': okey_sayi}
+
+        # Taşları dağıt (İlk oyuncuya 15, diğerlerine 14)
+        for i in range(15): self.oyuncu_elleri[0].append(self.deste.pop())
+        for i in range(1, 4):
+            for _ in range(14): self.oyuncu_elleri[i].append(self.deste.pop())
+        
+        # Eli sırala
+        self.oyuncu_elleri[0].sort(key=lambda x: (x['renk'], x['sayi']))
+
+    def el_goster(self):
+        print("\n" + "="*50)
+        print(f"GÖSTERGE: {self.gosterge['renk']} {self.gosterge['sayi']} | OKEY: {self.okey_tas['renk']} {self.okey_tas['sayi']}")
+        print("="*50)
+        print("SENİN ELİN:")
+        for i, tas in enumerate(self.oyuncu_elleri[0]):
+            print(f"{i}:[{tas['renk'][0]}-{tas['sayi']}]", end="  ")
+        print("\n" + "="*50)
+
+    def oyna(self):
+        self.hazirla()
+        oyun_devam = True
+
+        while oyun_devam:
+            self.el_goster()
+            
+            # Taş Çekme
+            input(f"\nSıra sende. Yerden taş çekmek için Enter'a bas...")
+            yeni_tas = self.deste.pop()
+            print(f"Çekilen Taş: {yeni_tas['renk']} {yeni_tas['sayi']}")
+            self.oyuncu_elleri[0].append(yeni_tas)
+            
+            self.el_goster()
+
+            # Taş Atma
+            try:
+                atilan_index = int(input("\nAtmak istediğin taşın numarasını yaz: "))
+                atilan_tas = self.oyuncu_elleri[0].pop(atilan_index)
+                print(f"\n{atilan_tas['renk']} {at
